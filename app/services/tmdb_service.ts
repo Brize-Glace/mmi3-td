@@ -41,6 +41,11 @@ export class TmdbService {
 
     return response.results
   }
-}
 
+  async details(tmdbId: number): Promise<TmdbMovie> {
+    return this.#client
+      .get(`movie/${tmdbId}`, { searchParams: { language: 'fr-FR' } })
+      .json<TmdbMovie>()
+  }
+}
 export default new TmdbService()
