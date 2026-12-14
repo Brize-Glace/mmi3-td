@@ -26,7 +26,7 @@ Ce fichier évolue au fil du TP : quand l'agent se trompe deux fois de la même 
 
 ```bash
 npm run dev                          # serveur HTTP (HMR)
-node ace queue:work                  # worker : doit écouter les files tmdb ET mails (pas seulement default)
+node ace queue:work --all-queues     # worker : écoute default + tmdb + mails (sans l'option : default seulement)
 node ace migration:run               # migrations
 node ace db:seed                     # seeders (films populaires + prochaines sorties)
 npm run typecheck                    # tsc serveur + inertia
