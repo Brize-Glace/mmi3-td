@@ -37,6 +37,14 @@ const dbConfig = defineConfig({
          */
         paths: ['database/migrations'],
       },
+
+      /**
+       * Les tables de @adonisjs/queue sont gérées par le paquet :
+       * on ne génère pas de modèle Lucid pour elles dans database/schema.ts.
+       */
+      schemaGeneration: {
+        excludeTables: ['queue_jobs', 'queue_schedules'],
+      },
     },
 
     /**
