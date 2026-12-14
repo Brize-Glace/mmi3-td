@@ -24,6 +24,7 @@ export class TmdbService {
   constructor() {
     this.#client = ky.create({
       prefix: env.get('TMDB_BASE_URL'),
+      retry: 0,
       headers: {
         Authorization: `Bearer ${env.get('TMDB_READ_ACCESS_TOKEN').release()}`,
         Accept: 'application/json',
