@@ -1,6 +1,5 @@
 import Movie from '#models/movie'
 import MovieTransformer from '#transformers/movie_transformer'
-import { DateTime } from 'luxon'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
@@ -12,20 +11,28 @@ const MIN_VOTES_FOR_TOP_RATED = 500
 
 export default class HomeController {
   async index({ inertia }: HttpContext) {
-    const [featured, popular, newest, topRated] = await Promise.all([
-      Movie.query().whereNotNull('backdropPath').orderBy('popularity', 'desc').first(),
+    const [featured, popular, newest, topRated, upcoming] = await Promise.all([
+      Movie.query()
+        .withScopes((scopes) => scopes.released())
+        .whereNotNull('backdropPath')
+        .orderBy('popularity', 'desc')
+        .first(),
 
       Movie.query().orderBy('popularity', 'desc').offset(1).limit(6),
 
       Movie.query()
-        .whereNotNull('releaseDate')
-        .where('releaseDate', '<=', DateTime.now().toSQLDate()!)
+        .withScopes((scopes) => scopes.released())
         .orderBy('releaseDate', 'desc')
         .limit(6),
 
       Movie.query()
         .where('voteCount', '>=', MIN_VOTES_FOR_TOP_RATED)
         .orderBy('voteAverage', 'desc')
+        .limit(6),
+
+      Movie.query()
+        .withScopes((scopes) => scopes.upcoming())
+        .orderBy('releaseDate', 'asc')
         .limit(6),
     ])
 
@@ -34,6 +41,7 @@ export default class HomeController {
       popular: MovieTransformer.transform(popular).useVariant('toSummary'),
       newest: MovieTransformer.transform(newest).useVariant('toSummary'),
       topRated: MovieTransformer.transform(topRated).useVariant('toSummary'),
+      upcoming: MovieTransformer.transform(upcoming).useVariant('toUpcoming'),
     })
   }
 }

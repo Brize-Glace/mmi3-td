@@ -15,6 +15,13 @@ export default class MovieTransformer extends BaseTransformer<Movie> {
     }
   }
 
+  toUpcoming() {
+    return {
+      ...this.toSummary(),
+      releaseDateLabel: this.resource.releaseDateLabel,
+    }
+  }
+
   toObject() {
     return {
       ...this.toSummary(),
