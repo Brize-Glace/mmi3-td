@@ -18,6 +18,12 @@ export interface TmdbMovie {
   original_language: string
 }
 
+export interface TmdbPage<T> {
+  page: number
+  total_pages: number
+  results: T[]
+}
+
 export class TmdbService {
   #client: KyInstance
 
@@ -48,5 +54,12 @@ export class TmdbService {
       .get(`movie/${tmdbId}`, { searchParams: { language: 'fr-FR' } })
       .json<TmdbMovie>()
   }
+
+  async upcoming(page: number = 1): Promise<TmdbPage<TmdbMovie>> {
+    return this.#client
+      .get('movie/upcoming', { searchParams: { page, language: 'fr-FR', region: 'FR' } })
+      .json<TmdbPage<TmdbMovie>>()
+  }
 }
+
 export default new TmdbService()
